@@ -68,11 +68,18 @@ const uploadVideo = multer({
   limits: { fileSize: 100 * 1024 * 1024 } // 100 MB max
 });
 
-// En prod (CLOUDINARY_URL défini) : envoie le fichier sur Cloudinary, car le disque Render est effacé à chaque redémarrage.
+// En prod (CLOUDINARY_URL ou CLOUDINARY_CLOUD_NAME défini) : envoie le fichier sur Cloudinary, car le disque Render est effacé à chaque redémarrage.
 // En local : garde le fichier dans /uploads comme avant.
 const cloudinary = require('cloudinary').v2;
+if (process.env.CLOUDINARY_CLOUD_NAME) {
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+  });
+}
 const storeFile = async (file, folder) => {
-  if (!process.env.CLOUDINARY_URL) return `/uploads/${folder}/${file.filename}`;
+  if (!process.env.CLOUDINARY_URL && !process.env.CLOUDINARY_CLOUD_NAME) return `/uploads/${folder}/${file.filename}`;
   try {
     const opts = { folder: `scoutini/${folder}`, resource_type: folder === 'videos' ? 'video' : 'image' };
     const result = folder === 'videos'
