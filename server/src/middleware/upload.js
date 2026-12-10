@@ -68,4 +68,20 @@ const uploadVideo = multer({
   limits: { fileSize: 100 * 1024 * 1024 } // 100 MB max
 });
 
-module.exports = { uploadAvatar, uploadVideo };
+// En prod (CLOUDINARY_URL défini) : envoie le fichier sur Cloudinary, car le disque Render est effacé à chaque redémarrage.
+// En local : garde le fichier dans /uploads comme avant.
+const cloudinary = require('cloudinary').v2;
+const storeFile = async (file, folder) => {
+  if (!process.env.CLOUDINARY_URL) return `/uploads/${folder}/${file.filename}`;
+  try {
+    const opts = { folder: `scoutini/${folder}`, resource_type: folder === 'videos' ? 'video' : 'image' };
+    const result = folder === 'videos'
+      ? await cloudinary.uploader.upload_large(file.path, opts)
+      : await cloudinary.uploader.upload(file.path, opts);
+    return result.secure_url;
+  } finally {
+    fs.unlink(file.path, () => {});
+  }
+};
+
+module.exports = { uploadAvatar, uploadVideo, storeFile };

@@ -25,3 +25,7 @@ uploads/
 *.njsproj
 *.sln
 *.sw?
+
+# Base SQLite locale
+*.db
+*.db-journal

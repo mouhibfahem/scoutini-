@@ -1,6 +1,7 @@
 const { PrismaClient } = require('@prisma/client');
 const fs = require('fs');
 const path = require('path');
+const { storeFile } = require('../middleware/upload');
 const prisma = new PrismaClient();
 
 /**
@@ -31,7 +32,7 @@ const uploadVideo = async (req, res) => {
     const validCategories = ['HIGHLIGHT', 'MATCH', 'TRAINING', 'SKILLS'];
     const videoCategory = validCategories.includes(category) ? category : 'HIGHLIGHT';
 
-    const videoUrl = `/uploads/videos/${req.file.filename}`;
+    const videoUrl = await storeFile(req.file, 'videos');
 
     const video = await prisma.video.create({
       data: {
@@ -128,6 +129,7 @@ const deleteVideo = async (req, res) => {
     }
 
     // Supprimer le fichier physique
+    // shortcut: une vidéo sur Cloudinary reste sur Cloudinary (seule la ligne en base est supprimée), à nettoyer si le quota gratuit se remplit
     const filePath = path.join(__dirname, '../..', video.videoUrl);
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);

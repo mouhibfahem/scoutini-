@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Award, MapPin, Calendar, Heart, Send, Check, Play, User, Phone, Video, AlertCircle, Eye } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { API_BASE_URL } from '../config';
+import { API_BASE_URL, mediaUrl } from '../config';
 
 export default function PlayerProfile({ currentUser }) {
   const { id } = useParams();
@@ -204,7 +204,7 @@ export default function PlayerProfile({ currentUser }) {
             <div className="w-28 h-28 relative">
               {player.avatar ? (
                 <img 
-                  src={`${API_BASE_URL}${player.avatar}`} 
+                  src={mediaUrl(player.avatar)} 
                   alt="Avatar" 
                   className="w-full h-full object-cover rounded-full border-2 border-primary" 
                 />
@@ -378,7 +378,7 @@ export default function PlayerProfile({ currentUser }) {
                 <div key={v.id} className="bg-[#070D14] rounded-2xl border border-white/5 overflow-hidden flex flex-col justify-between">
                   <div className="aspect-video relative bg-black flex items-center justify-center">
                     <video 
-                      src={`${API_BASE_URL}${v.videoUrl}`} 
+                      src={mediaUrl(v.videoUrl)} 
                       controls 
                       className="w-full h-full object-contain"
                     />

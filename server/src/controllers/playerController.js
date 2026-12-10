@@ -174,7 +174,7 @@ const updateAvatar = async (req, res) => {
       return res.status(400).json({ error: 'Aucune image envoyée.' });
     }
 
-    const avatarUrl = `/uploads/avatars/${req.file.filename}`;
+    const avatarUrl = await require('../middleware/upload').storeFile(req.file, 'avatars');
 
     const updatedProfile = await prisma.playerProfile.update({
       where: { userId: req.user.id },
